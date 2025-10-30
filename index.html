@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="vi" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Weather Country • Thời tiết quốc gia</title>
+    <meta name="description" content="Ứng dụng thời tiết theo quốc gia, realtime, dữ liệu đúng thực tế" />
+    <link rel="icon" href="https://favicon.io/favicon-generator/?t=WX&ff=Montserrat&fs=90&fc=%23ffffff&b=rounded&bg=%230ea5e9" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                50: '#ecfeff',
+                100: '#cffafe',
+                200: '#a5f3fc',
+                300: '#67e8f9',
+                400: '#22d3ee',
+                500: '#06b6d4',
+                600: '#0891b2',
+                700: '#0e7490',
+                800: '#155e75',
+                900: '#164e63',
+              },
+            },
+          },
+        },
+        darkMode: 'class',
+      };
+    </script>
+    <link rel="preconnect" href="https://unpkg.com">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+  </head>
+  <body class="h-full bg-gradient-to-br from-brand-50 via-white to-brand-100 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
+    <div id="app" class="min-h-full">
+      <!-- Navbar -->
+      <nav class="sticky top-0 z-30 backdrop-blur bg-white/60 dark:bg-gray-900/60 border-b border-brand-200/60 dark:border-gray-800">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-brand-500 text-white grid place-items-center font-bold">WX</div>
+            <div>
+              <h1 id="appTitle" class="text-lg font-semibold text-gray-900 dark:text-white">Weather Country By NVN</h1>
+              <p id="tagline" class="text-xs text-gray-500 dark:text-gray-400">Thời tiết theo quốc gia • realtime</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 sm:justify-end">
+            <select id="langSelect" class="px-2.5 py-1.5 md:px-3 md:py-2 rounded-lg border bg-white/80 dark:bg-gray-800 text-sm md:text-base text-gray-700 dark:text-gray-200">
+              <option value="vi" selected>Tiếng Việt</option>
+              <option value="en">English</option>
+              <option value="fr">Français</option>
+              <option value="de">Deutsch</option>
+              <option value="es">Español</option>
+              <option value="ja">日本語</option>
+              <option value="ko">한국어</option>
+              <option value="zh">简体中文</option>
+              <option value="th">ไทย</option>
+              <option value="ru">Русский</option>
+            </select>
+            <button id="themeToggle" class="px-2.5 py-1.5 md:px-3 md:py-2 rounded-lg border bg-white/80 dark:bg-gray-800 text-sm md:text-base text-gray-700 dark:text-gray-200 hover:bg-white dark:hover:bg-gray-700">
+              Giao diện: Sáng
+            </button>
+            <a href="tel:+112" class="px-2.5 py-1.5 md:px-3 md:py-2 rounded-lg border border-red-300 bg-red-50/80 text-sm md:text-base text-red-700 hover:bg-red-100 dark:border-red-600 dark:bg-red-900/30 dark:text-red-300">
+                SOS Call 112
+            </a>        
+            <!-- <a href="https://open-meteo.com/" target="_blank" class="text-xs text-brand-700 hover:underline mt-1 sm:mt-0">Open‑Meteo</a> -->
+          </div>
+        </div>
+      </nav>
+
+      <!-- Main Content -->
+      <main class="max-w-6xl mx-auto px-4 py-6">
+        <!-- Controls -->
+        <section class="grid md:grid-cols-3 gap-4 mb-6">
+          <div class="md:col-span-2">
+            <label id="labelCountry" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Chọn quốc gia</label>
+            <div class="relative">
+              <select id="countrySelect" class="w-full appearance-none bg-white/90 dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-brand-200 dark:border-gray-700 rounded-xl px-4 py-3 pr-10 focus:outline-none focus:ring-2 focus:ring-brand-400">
+                <option>Đang tải danh sách quốc gia...</option>
+              </select>
+              <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.24a.75.75 0 01-1.06 0L5.21 8.29a.75.75 0 01.02-1.08z" clip-rule="evenodd" /></svg>
+              </div>
+            </div>
+            <div class="mt-4">
+              <label id="labelCity" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Chọn thành phố</label>
+              <div class="relative">
+                <select id="citySelect" class="w-full appearance-none bg-white/90 dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-brand-200 dark:border-gray-700 rounded-xl px-4 py-3 pr-10 focus:outline-none focus:ring-2 focus:ring-brand-400" disabled>
+                  <option>—</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.24a.75.75 0 01-1.06 0L5.21 8.29a.75.75 0 01.02-1.08z" clip-rule="evenodd" /></svg>
+                </div>
+              </div>
+              <div class="mt-2">
+                <button id="locateBtn" type="button" class="w-full sm:w-auto px-3 py-2 md:px-4 rounded-lg border bg-white/90 dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-white dark:hover:bg-gray-700">Định vị</button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <label id="labelRefresh" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Tần suất cập nhật</label>
+            <select id="refreshSelect" class="w-full bg-white/90 dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-brand-200 dark:border-gray-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-brand-400">
+              <option value="10">10 giây</option>
+              <option value="60" selected>60 giây</option>
+              <option value="120">2 phút</option>
+              <option value="300">5 phút</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Summary Card -->
+        <section class="grid md:grid-cols-3 gap-6 mb-6">
+          <div class="md:col-span-2">
+            <div class="rounded-2xl border border-brand-200 dark:border-gray-700 bg-white/70 dark:bg-gray-800/80 shadow-sm">
+              <div class="p-5 flex items-start gap-5">
+                <img id="countryFlag" alt="Flag" class="w-14 h-10 rounded-md border border-gray-200 dark:border-gray-700 object-cover" />
+                <div class="flex-1">
+                  <div class="flex flex-wrap items-center gap-3">
+                    <h2 id="countryName" class="text-xl font-bold text-gray-900 dark:text-white">—</h2>
+                    <span class="text-sm text-gray-600 dark:text-gray-400"><span id="capitalLabel">Thủ đô:</span> <strong id="capitalName" class="font-medium">—</strong></span>
+                    <span class="text-sm text-gray-600 dark:text-gray-400"><span id="timezoneLabel">Múi giờ:</span> <strong id="timezone" class="font-medium">—</strong></span>
+                    <span class="text-xs text-gray-500 dark:text-gray-400"><span id="updatedLabel">Cập nhật:</span> <span id="lastUpdated">—</span></span>
+                  </div>
+                  <div class="mt-4 grid sm:grid-cols-4 gap-4">
+                    <div class="rounded-xl p-4 bg-brand-50/70 dark:bg-gray-900/40 border border-brand-100 dark:border-gray-700">
+                      <div id="labelTemp" class="text-sm text-gray-600 dark:text-gray-300">Nhiệt độ</div>
+                      <div id="temp" class="text-2xl font-semibold text-brand-800 dark:text-brand-200">— °C</div>
+                    </div>
+                    <div class="rounded-xl p-4 bg-brand-50/70 dark:bg-gray-900/40 border border-brand-100 dark:border-gray-700">
+                      <div id="labelWind" class="text-sm text-gray-600 dark:text-gray-300">Gió</div>
+                      <div id="wind" class="text-2xl font-semibold text-brand-800 dark:text-brand-200">— m/s</div>
+                    </div>
+                    <div class="rounded-xl p-4 bg-brand-50/70 dark:bg-gray-900/40 border border-brand-100 dark:border-gray-700">
+                      <div id="labelWindDir" class="text-sm text-gray-600 dark:text-gray-300">Hướng gió</div>
+                      <div id="windDir" class="text-2xl font-semibold text-brand-800 dark:text-brand-200">—°</div>
+                    </div>
+                    <div class="rounded-xl p-4 bg-brand-50/70 dark:bg-gray-900/40 border border-brand-100 dark:border-gray-700">
+                      <div id="labelWeather" class="text-sm text-gray-600 dark:text-gray-300">Thời tiết</div>
+                      <div id="weatherDesc" class="text-lg font-medium text-brand-800 dark:text-brand-200">—</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="rounded-2xl border border-brand-200 dark:border-gray-700 bg-white/70 dark:bg-gray-800/80 shadow-sm p-4">
+            <h3 id="tipsTitle" class="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-2">Mẹo</h3>
+            <ul class="text-sm text-gray-600 dark:text-gray-400 list-disc pl-4 space-y-1">
+              <li id="tipChooseCountry">Chọn quốc gia để xem thời tiết thủ đô.</li>
+              <li id="tipOpenMeteo">Dữ liệu từ Open‑Meteo, OpenWeatherMap.</li>
+              <li id="tipAutoRefresh">Tự động cập nhật theo tần suất bạn chọn.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Chart -->
+        <section class="rounded-2xl border border-brand-200 dark:border-gray-700 bg-white/70 dark:bg-gray-800/80 shadow-sm p-5">
+          <div class="flex flex-wrap items-center justify-between mb-3 gap-2">
+            <h3 id="chartTitle" class="text-lg font-semibold text-gray-900 dark:text-white">Nhiệt độ 24h (thủ đô)</h3>
+            <span id="chartCity" class="text-sm text-gray-600 dark:text-gray-400">—</span>
+          </div>
+          <canvas id="tempChart" height="120"></canvas>
+        </section>
+        
+        <!-- Rain Chart -->
+        <section class="mt-4 rounded-2xl border border-brand-200 dark:border-gray-700 bg-white/70 dark:bg-gray-800/80 shadow-sm p-5">
+          <div class="flex flex-wrap items-center justify-between mb-3 gap-2">
+            <h3 id="rainChartTitle" class="text-lg font-semibold text-gray-900 dark:text-white">Lượng mưa 24h</h3>
+            <span id="rainChartCity" class="text-sm text-gray-600 dark:text-gray-400">—</span>
+          </div>
+          <div id="rainChartTotal" class="text-sm text-gray-600 dark:text-gray-400 mb-2">—</div>
+          <canvas id="rainChart" height="120"></canvas>
+        </section>
+
+        <!-- Humidity Chart -->
+        <section class="mt-4 rounded-2xl border border-brand-200 dark:border-gray-700 bg-white/70 dark:bg-gray-800/80 shadow-sm p-5">
+          <div class="flex flex-wrap items-center justify-between mb-3 gap-2">
+            <h3 id="humidityChartTitle" class="text-lg font-semibold text-gray-900 dark:text-white">Độ ẩm 24h</h3>
+            <span id="humidityChartCity" class="text-sm text-gray-600 dark:text-gray-400">—</span>
+          </div>
+          <canvas id="humidityChart" height="120"></canvas>
+        </section>
+
+        <!-- OpenWeather 3h Forecast -->
+        <section class="mt-4 rounded-2xl border border-brand-200 dark:border-gray-700 bg-white/70 dark:bg-gray-800/80 shadow-sm p-5">
+          <div class="flex flex-wrap items-center justify-between mb-3 gap-2">
+            <h3 id="owm3hTitle" class="text-lg font-semibold text-gray-900 dark:text-white">Dự báo 3 giờ (OpenWeather)</h3>
+            <span id="owm3hCity" class="text-sm text-gray-600 dark:text-gray-400">—</span>
+          </div>
+          <canvas id="owm3hChart" height="120"></canvas>
+        </section>
+
+        <!-- OpenWeather 5-day Forecast -->
+        <section class="mt-4 rounded-2xl border border-brand-200 dark:border-gray-700 bg-white/70 dark:bg-gray-800/80 shadow-sm p-5">
+          <div class="flex flex-wrap items-center justify-between mb-3 gap-2">
+            <h3 id="owm5dTitle" class="text-lg font-semibold text-gray-900 dark:text-white">Dự báo 5 ngày (OpenWeather)</h3>
+          </div>
+          <canvas id="owm5dChart" height="120"></canvas>
+        </section>
+
+        <!-- OpenWeather Alerts -->
+        <section class="mt-4 rounded-2xl border border-red-200 dark:border-red-700 bg-white/70 dark:bg-gray-800/80 shadow-sm p-5">
+          <div class="flex items-center justify-between mb-3 gap-2">
+            <h3 id="owmAlertsTitle" class="text-lg font-semibold text-gray-900 dark:text-white">Cảnh báo thời tiết cực đoan</h3>
+          </div>
+          <ul id="owmAlertsList" class="space-y-3"></ul>
+        </section>
+      </main>
+
+      <div id="wx3d" class="fixed inset-0 pointer-events-none z-10"></div>
+
+      <!-- SOS Modal -->
+      <div id="sosModal" class="hidden fixed inset-0 z-40">
+        <div class="absolute inset-0 bg-black/40" id="sosBackdrop"></div>
+        <div class="relative mx-auto mt-24 max-w-md w-[92%] rounded-2xl border border-red-200 dark:border-red-700 bg-white dark:bg-gray-800 shadow-xl">
+          <div class="p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 id="sosModalTitle" class="text-lg font-semibold text-gray-900 dark:text-white">Hotline SOS</h3>
+              <button id="sosClose" class="rounded-md px-2 py-1 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">✕</button>
+            </div>
+            <label id="sosSelectLabel" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Chọn quốc gia</label>
+            <select id="sosCountrySelect" class="w-full bg-white/90 dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-red-200 dark:border-red-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-red-300">
+              <option>Đang tải quốc gia...</option>
+            </select>
+            <div class="mt-4">
+              <ul id="sosList" class="space-y-2"></ul>
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">Nhấn vào số để gọi.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="mt-8 py-6 border-t border-brand-200/60 dark:border-gray-800">
+        <div class="max-w-6xl mx-auto px-4 text-sm text-gray-600 dark:text-gray-400 flex flex-wrap gap-2 justify-between">
+          <span>© 2025 Weather Country - Copyright by Nguyen Van Ngon</span>
+          <span>
+            <span id="sourcesLabel">Nguồn dữ liệu</span>: <a class="text-brand-700 hover:underline" href="https://restcountries.com/" target="_blank">REST Countries</a> •
+            <a class="text-brand-700 hover:underline" href="https://open-meteo.com/" target="_blank">Open‑Meteo</a>
+          </span>
+        </div>
+      </footer>
+    </div>
+
+    <script src="./owm-key.js"></script>
+    <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
